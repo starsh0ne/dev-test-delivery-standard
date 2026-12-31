@@ -65,8 +65,17 @@ python "<skill-dir>/scripts/clean_clone_audit.py" --self-test
 | `assets/spec-template.md` | `spec.md` 缺陷登记与验收矩阵模板 |
 | `scripts/clean_clone_audit.py` | 确定性静态门禁与干净环境命令验收脚本 |
 
-## 与其他技能协作
+## 跨 Agent 支持
 
-- 跨电脑路径与本地配置隔离：叠加 `portable-git-project`。
-- 修复后沉淀可检索踩坑记录：叠加 `ai-dev-pitfall-log`（同一问题最多 3 次）。
-- 跨 Agent 接续状态：叠加 `cross-agent-handoff`；本标准的干净 clone 报告可作为交接「验证方式」的硬证据。
+本标准不绑定单一平台，可安装到 WorkBuddy、Claude Code、Codex：
+
+```bash
+python "<skill-dir>/scripts/install_standard.py"            # 安装到全部已识别 Agent
+python "<skill-dir>/scripts/install_standard.py" --dry-run  # 预览变更
+```
+
+- WorkBuddy：`~/.workbuddy-ai/skills/dev-test-delivery-standard/`
+- Claude Code：`~/.claude/skills/dev-test-delivery-standard/` + `~/.claude/CLAUDE.md` 指针
+- Codex：`~/.codex/dev-test-delivery-standard/` + `~/.codex/AGENTS.md` 指针
+
+指针文件只追加、不覆盖用户已有内容；`--agent <workbuddy|claude|codex|all>` 可指定目标。

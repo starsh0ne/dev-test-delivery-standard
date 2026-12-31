@@ -6,10 +6,19 @@
 
 ## 安装（用户级，所有项目可用）
 
+推荐用自带安装脚本（支持 WorkBuddy / Claude Code / Codex，见下方「支持的 Agent」）：
+
+```bash
+python scripts/install_standard.py            # 自动识别已安装 Agent 并安装
+python scripts/install_standard.py --dry-run  # 先预览
+```
+
+手动安装到 WorkBuddy 也可直接复制：
+
 ```bash
 # macOS / Linux
-mkdir -p ~/.workbuddy/skills
-cp -r dev-test-delivery-standard ~/.workbuddy/skills/
+mkdir -p ~/.workbuddy-ai/skills
+cp -r dev-test-delivery-standard ~/.workbuddy-ai/skills/
 
 # Windows（PowerShell）
 New-Item -ItemType Directory -Force "$env:USERPROFILE\.workbuddy-ai\skills" | Out-Null
@@ -51,8 +60,22 @@ python scripts/clean_clone_audit.py \
 - 静态检查：个人绝对路径、凭据/会话文件、敏感值、模板全 0 或疑似真实长 ID、源码非 ASCII。
 - 在干净导出目录顺序执行 `--cmd`，任一失败退出码 `2`；`--allow-pattern` 可放行系统浏览器标准路径等已知白名单，行内 `# NOQA_ABS_PATH` 可标注刻意构造的合成夹具路径。
 
-## 与其他技能协作
+## 支持的 Agent
 
-- `portable-git-project`：跨电脑路径与本地配置隔离。
-- `ai-dev-pitfall-log`：修复后建档、同一问题最多 3 次。
-- `cross-agent-handoff`：跨 Agent 接续状态（干净 clone 报告可作硬证据）。
+同一套标准、同一份 `SKILL.md` 与门禁脚本，可安装到以下任意或全部 Agent：
+
+| Agent | 安装位置 | 触发方式 |
+|---|---|---|
+| WorkBuddy | `~/.workbuddy-ai/skills/dev-test-delivery-standard/`（或 `~/.workbuddy/skills/`） | 自动按 SKILL.md 描述触发 |
+| Claude Code | `~/.claude/skills/dev-test-delivery-standard/` | 自动按 SKILL.md 描述触发；`~/.claude/CLAUDE.md` 追加一行指针 |
+| Codex | `~/.codex/dev-test-delivery-standard/` | `~/.codex/AGENTS.md` 追加一行指针（合并，不覆盖） |
+
+一键安装（自动识别已安装的 Agent，指针文件只追加不覆盖）：
+
+```bash
+python scripts/install_standard.py                 # 安装到全部已识别 Agent
+python scripts/install_standard.py --agent codex   # 只装 Codex
+python scripts/install_standard.py --dry-run       # 预览
+```
+
+也可以只把本仓库 clone 到上述任一目录，手动在对应全局说明文件中加一行引用。
