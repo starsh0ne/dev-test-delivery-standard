@@ -49,7 +49,7 @@ python scripts/clean_clone_audit.py \
 
 - 只导出 `git archive HEAD` / `git ls-files` 跟踪文件，从源头杜绝本机暗依赖。
 - 静态检查：个人绝对路径、凭据/会话文件、敏感值、模板全 0 或疑似真实长 ID、源码非 ASCII。
-- 在干净导出目录顺序执行 `--cmd`，任一失败退出码 `2`；`--allow-pattern` 可放行系统浏览器标准路径等已知白名单。
+- 在干净导出目录顺序执行 `--cmd`，任一失败退出码 `2`；`--allow-pattern` 可放行系统浏览器标准路径等已知白名单，行内 `# NOQA_ABS_PATH` 可标注刻意构造的合成夹具路径。
 
 ## 与其他技能协作
 

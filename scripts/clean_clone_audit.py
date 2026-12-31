@@ -52,6 +52,8 @@ RE_SYNTHETIC = re.compile(
     r"|v5-csrf-token|0123456789|test[-_]?token|example[-_]?token",
     re.IGNORECASE,
 )
+# Inline suppression for intentional synthetic fixtures in tests/docs.
+RE_NOQA = re.compile(r"NOQA_ABS_PATH|#\s*noqa:\s*ABS_PATH", re.IGNORECASE)
 
 
 def run(cmd, cwd=None, timeout=900, binary=False):
@@ -149,7 +151,7 @@ def static_audit(root, allow_patterns, ascii_source=False):
         for pat in allow:
             text = pat.sub("<ALLOWED>", text)
         for i, line in enumerate(text.splitlines(), 1):
-            if RE_ABS_PATH.search(line):
+            if RE_ABS_PATH.search(line) and not RE_NOQA.search(line):
                 findings.append({
                     "level": "FAIL", "kind": "ABS_PATH", "file": rel,
                     "line": i, "detail": line.strip()[:160],
@@ -213,7 +215,10 @@ def self_test():
             f.write("publish-session.json\n")
         bad = os.path.join(repo, "config.example.json")
         with open(bad, "w", encoding="utf-8") as f:
-            f.write('{"id": "0000000000000000000", "path": "D:/Users/alice/chapters"}\n')
+            f.write('{"id": "0000000000000000000", "path": "D:/Users/alice/chapters"}  # NOQA_ABS_PATH\n')
+        bad2 = os.path.join(repo, "notes.md")
+        with open(bad2, "w", encoding="utf-8") as f:
+            f.write("See D:/Users/alice/chapters for details.\n")
         run(["git", "-C", repo, "add", "-A"])
         run(["git", "-C", repo, "commit", "-q", "-m", "init"])
         # Ignored local file must never be exported.
@@ -224,10 +229,13 @@ def self_test():
         f1 = static_audit(out, [])
         kinds = {x["kind"] for x in f1}
         assert "ABS_PATH" in kinds and "TEMPLATE_ALLZERO_ID" in kinds, str(kinds)
+        abs_hits = [x for x in f1 if x["kind"] == "ABS_PATH"]
+        assert len(abs_hits) == 1 and abs_hits[0]["file"] == "notes.md", str(abs_hits)
         assert any(x["level"] == "FAIL" for x in f1)
         # Clean commit -> pass.
         out2 = os.path.join(tmp, "export2")
         os.remove(bad)
+        os.remove(bad2)
         with open(good, "a", encoding="utf-8") as f:
             f.write("Portable by default.\n")
         run(["git", "-C", repo, "add", "-A"])
