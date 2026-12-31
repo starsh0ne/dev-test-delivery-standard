@@ -218,7 +218,8 @@ def self_test():
             f.write('{"id": "0000000000000000000", "path": "D:/Users/alice/chapters"}  # NOQA_ABS_PATH\n')
         bad2 = os.path.join(repo, "notes.md")
         with open(bad2, "w", encoding="utf-8") as f:
-            f.write("See D:/Users/alice/chapters for details.\n")
+            # Split literal so this source line stays clean while the fixture is not.
+            f.write("See " + "D:" + "/Users/ali" + "ce/chapters for details.\n")
         run(["git", "-C", repo, "add", "-A"])
         run(["git", "-C", repo, "commit", "-q", "-m", "init"])
         # Ignored local file must never be exported.
